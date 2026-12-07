@@ -36,6 +36,16 @@ Open `index.html` directly in a browser, or serve statically with:
 npx serve .
 ```
 
+### Deploy on Render
+
+This repository includes a [`render.yaml`](render.yaml) Static Site Blueprint.
+
+1. Sign in at [Render](https://dashboard.render.com).
+2. Click **New + → Blueprint** (or open `https://render.com/deploy?repo=https://github.com/karansinhpatil11/BriefReady`) and connect `karansinhpatil11/BriefReady`.
+3. Confirm **Apply** — Render will deploy the static site from branch `main` with security headers enabled.
+
+Or create **New + → Static Site** manually with **Build Command** left empty and **Publish Directory** set to `.`.
+
 ## Running Tests
 
 ```sh
