@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script src="theme-init.js"></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self';">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d4ed8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='16' height='18' rx='2'/%3E%3Cpath d='m9 13 2 2 4-4'/%3E%3C/svg%3E">
+  <title>BriefReady — Turn One Client Request into an Assumption-Free Brief</title>
+  <meta name="description" content="Paste one client project request to separate confirmed facts from unclear or missing decisions, flag vague terms, and generate prioritised client questions in your browser.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="rules.js" defer></script>
+  <script src="analyzer.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+            <path d="m9 14 2 2 4-4"/>
+          </svg>
+        </span>
+        <div>
+          <span class="brand-name">BriefReady</span>
+          <span class="brand-sub">Assumption-free project brief reviewer</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="open-rules-btn" class="btn btn-secondary">
+          <span class="btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+            </svg>
+          </span>
+          <span>Rules (<span id="rules-count">0</span>)</span>
+        </button>
+
+        <button type="button" id="open-history-btn" class="btn btn-secondary">
+          <span class="btn-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </span>
+          <span>History (<span id="history-count">0</span>)</span>
+        </button>
+
+        <button type="button" id="theme-toggle-btn" class="btn btn-secondary theme-toggle" aria-label="Toggle color theme">
+          <span class="theme-option theme-to-dark">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+            <span>Dark mode</span>
+          </span>
+          <span class="theme-option theme-to-light">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span>Light mode</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-layout">
+    <section class="intro-banner" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <h1 id="page-title" tabindex="-1">Turn one pasted request into an editable brief &amp; client question list</h1>
+        <p class="intro-lead">
+          Separates what is <strong>Confirmed</strong> from what is <strong>Unclear</strong> or <strong>Missing</strong>, quotes the client’s exact words, and replaces guesswork with a sendable question list.
+        </p>
+      </div>
+      <ul class="trust-pills" aria-label="Privacy and reliability guarantees">
+        <li><strong>Local only:</strong> Processed in your browser — never sent to any server</li>
+        <li><strong>No silent assumptions:</strong> Unresolved items stay “To be confirmed”</li>
+        <li><strong>English v1:</strong> Deterministic rules can miss unusual wording — review before sending</li>
+      </ul>
+    </section>
+
+    <!-- Step 1 & 2: Paste & Side-by-Side Highlighted Original -->
+    <section class="workspace-section" aria-labelledby="section-input-heading">
+      <div class="section-header">
+        <h2 id="section-input-heading">1. Paste Request &amp; Inspect Highlighted Wording</h2>
+        <div class="sample-bar" role="group" aria-label="Load a sample client request">
+          <span class="sample-label">Try sample:</span>
+          <div id="sample-buttons" class="sample-buttons"></div>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <div class="card-header">
+            <label for="request-input" class="card-title">Client Request (Chat, Email, or DM)</label>
+            <span id="char-count" class="meta-text" aria-live="off">0 chars</span>
+          </div>
+          <p id="request-hint" class="field-hint">
+            Paste the raw message as received. Nothing is edited or uploaded.
+          </p>
+          <textarea
+            id="request-input"
+            class="request-textarea"
+            rows="9"
+            aria-describedby="request-hint"
+            placeholder="Example: Build a modern website quickly&#10;&#10;Or paste a full WhatsApp / email enquiry..."
+          ></textarea>
+          <div class="card-footer-actions">
+            <button type="button" id="analyze-btn" class="btn btn-primary">Review Request</button>
+            <button type="button" id="save-history-btn" class="btn btn-secondary">Save to Device</button>
+            <button type="button" id="clear-btn" class="btn btn-ghost">Clear</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Original Wording with Highlights</h3>
+            <div class="legend" aria-label="Highlight key">
+              <span class="legend-item"><span class="swatch swatch-confirmed" aria-hidden="true"></span>Confirmed</span>
+              <span class="legend-item"><span class="swatch swatch-unclear" aria-hidden="true"></span>Partial / Unclear</span>
+              <span class="legend-item"><span class="swatch swatch-vague" aria-hidden="true"></span>Vague term</span>
+            </div>
+          </div>
+          <div id="highlighted-original" class="highlighted-box" tabindex="0" aria-label="Highlighted original client request">
+            <p class="empty-state">Paste a client request on the left (or pick a sample above) to see confirmed details and flagged vague wording highlighted side by side.</p>
+          </div>
+          <div id="highlight-inspector" class="inspector-callout" aria-live="polite">
+            Click or select any highlighted phrase above to see why it was marked Confirmed, Unclear, or Vague.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live region for review completion / saves -->
+    <div id="global-status" class="visually-hidden" role="status" aria-live="polite"></div>
+
+    <!-- Step 3 & 4: Review Audit (Confirmed / Unclear / Missing + Vague Flags) -->
+    <section class="workspace-section" aria-labelledby="section-audit-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="section-audit-heading">2. Decision Review &amp; Vague Term Flags</h2>
+          <p class="section-sub">Every Confirmed and Unclear item quotes the exact phrase from the pasted request.</p>
+        </div>
+        <div class="filter-group" role="group" aria-label="Filter decisions by status">
+          <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-btn" data-filter="attention" aria-pressed="false">Needs Answer</button>
+          <button type="button" class="filter-btn" data-filter="confirmed" aria-pressed="false">Confirmed Only</button>
+        </div>
+      </div>
+
+      <div class="metrics-grid" aria-label="Review summary counts">
+        <div class="metric-card metric-confirmed">
+          <span class="metric-label">Confirmed</span>
+          <strong id="count-confirmed" class="metric-value">0</strong>
+        </div>
+        <div class="metric-card metric-unclear">
+          <span class="metric-label">Unclear / Partial</span>
+          <strong id="count-unclear" class="metric-value">0</strong>
+        </div>
+        <div class="metric-card metric-missing">
+          <span class="metric-label">Missing Decisions</span>
+          <strong id="count-missing" class="metric-value">0</strong>
+        </div>
+        <div class="metric-card metric-vague">
+          <span class="metric-label">Vague Terms Flagged</span>
+          <strong id="count-vague" class="metric-value">0</strong>
+        </div>
+      </div>
+
+      <div class="audit-columns">
+        <div>
+          <h3 class="subsection-title">Key Project Decisions</h3>
+          <div id="decisions-list" class="decisions-list">
+            <p class="empty-state">Decisions will appear here once a request is pasted.</p>
+          </div>
+        </div>
+        <div>
+          <h3 class="subsection-title">Flagged Vague Terms</h3>
+          <div id="vague-list" class="vague-list">
+            <p class="empty-state">Any vague words such as “modern”, “simple”, “ASAP”, “etc.”, or “a few” will be listed here with why they cannot be built as written.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 5, 6 & 7: Editable Draft Brief, Deliverables Checklist & Prioritised Client Questions -->
+    <section class="workspace-section" aria-labelledby="section-output-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="section-output-heading">3. Edit Draft &amp; Copy Outputs</h2>
+          <p class="section-sub">Edit any field below before copying or exporting. Nothing is ever sent automatically.</p>
+        </div>
+        <div class="export-bar">
+          <span class="copy">
+            <button type="button" class="btn btn-secondary copy-button" command="--copy" commandfor="all-export-preview" aria-label="Copy full brief, checklist, and questions">
+              Copy All
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+          <button type="button" id="download-md-btn" class="btn btn-secondary">Export .md</button>
+          <button type="button" id="download-txt-btn" class="btn btn-secondary">Export .txt</button>
+          <button type="button" id="print-btn" class="btn btn-secondary">Print / PDF</button>
+        </div>
+      </div>
+
+      <div class="output-grid">
+        <!-- Editable Brief -->
+        <article class="card output-card" aria-labelledby="brief-card-heading">
+          <div class="card-header">
+            <div>
+              <h3 id="brief-card-heading" class="card-title">Editable Draft Brief</h3>
+              <p class="card-subtitle">Populated from confirmed details only; unresolved fields read “To be confirmed”.</p>
+            </div>
+            <span class="copy">
+              <button type="button" class="btn btn-primary btn-sm copy-button" command="--copy" commandfor="brief-copy-source" aria-label="Copy editable draft brief">
+                Copy Brief
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <div id="brief-fields" class="brief-fields">
+            <p class="empty-state">Paste a request to generate an editable draft brief.</p>
+          </div>
+          <textarea id="brief-copy-source" class="visually-hidden" aria-hidden="true" tabindex="-1" readonly></textarea>
+        </article>
+
+        <!-- Deliverables Checklist -->
+        <article class="card output-card" aria-labelledby="checklist-card-heading">
+          <div class="card-header">
+            <div>
+              <h3 id="checklist-card-heading" class="card-title">Confirmed Deliverables Checklist</h3>
+              <p class="card-subtitle">Only explicitly confirmed items appear here. Add or edit items as you confirm them.</p>
+            </div>
+            <span class="copy">
+              <button type="button" class="btn btn-primary btn-sm copy-button" command="--copy" commandfor="checklist-copy-source" aria-label="Copy deliverables checklist">
+                Copy Checklist
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <div id="deliverables-container" class="deliverables-container">
+            <p class="empty-state">Confirmed deliverables will appear here.</p>
+          </div>
+          <div class="inline-add-row">
+            <label for="new-deliverable-input" class="visually-hidden">Add a confirmed deliverable</label>
+            <input type="text" id="new-deliverable-input" class="text-input" placeholder="Add confirmed deliverable...">
+            <button type="button" id="add-deliverable-btn" class="btn btn-secondary btn-sm">Add</button>
+          </div>
+          <textarea id="checklist-copy-source" class="visually-hidden" aria-hidden="true" tabindex="-1" readonly></textarea>
+        </article>
+      </div>
+
+      <!-- Prioritised Client Questions -->
+      <article class="card questions-card" aria-labelledby="questions-card-heading">
+        <div class="card-header">
+          <div>
+            <h3 id="questions-card-heading" class="card-title">Prioritised Client Questions</h3>
+            <p class="card-subtitle">Short, non-technical questions ready to paste into WhatsApp or email.</p>
+          </div>
+          <span class="copy">
+            <button type="button" class="btn btn-primary btn-sm copy-button" command="--copy" commandfor="questions-copy-source" aria-label="Copy prioritised client questions">
+              Copy Questions
+            </button>
+            <span class="tip" role="status"></span>
+          </span>
+        </div>
+
+        <div class="questions-split">
+          <div class="question-group">
+            <h4 class="question-tier-title">
+              <span class="badge badge-missing">Answer First</span>
+              Scope, Timeline &amp; Budget Blockers
+            </h4>
+            <div id="questions-first" class="questions-list">
+              <p class="empty-state">High-priority questions will appear here.</p>
+            </div>
+          </div>
+
+          <div class="question-group">
+            <h4 class="question-tier-title">
+              <span class="badge badge-unclear">Settle Next</span>
+              Content, Hosting &amp; Approval
+            </h4>
+            <div id="questions-next" class="questions-list">
+              <p class="empty-state">Follow-up operational questions will appear here.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="inline-add-row">
+          <label for="new-question-input" class="visually-hidden">Add a custom question for the client</label>
+          <input type="text" id="new-question-input" class="text-input" placeholder="Add another question for the client...">
+          <label for="new-question-tier" class="visually-hidden">Question priority</label>
+          <select id="new-question-tier" class="select-input">
+            <option value="first">Answer first</option>
+            <option value="next">Settle next</option>
+          </select>
+          <button type="button" id="add-question-btn" class="btn btn-secondary btn-sm">Add Question</button>
+        </div>
+
+        <div class="message-preview-box">
+          <label for="questions-copy-source" class="field-label">Ready-to-Send Message Preview (Editable)</label>
+          <textarea id="questions-copy-source" class="message-textarea" rows="7"></textarea>
+        </div>
+      </article>
+
+      <!-- Hidden full document source for Copy All -->
+      <textarea id="all-export-preview" class="visually-hidden" aria-hidden="true" tabindex="-1" readonly></textarea>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>BriefReady</strong> — Team Royal (Chaitanya Kulkarni, Karansinh Patil), D.Y. Patil School of Engineering &amp; Management.
+      </p>
+      <p class="footer-note">
+        100% static browser app · Deterministic rules · Zero tracking or data upload · English v1
+      </p>
+    </div>
+  </footer>
+
+  <!-- Dialog: Editable Rule List (Round 3 Feature) -->
+  <dialog id="rules-dialog" class="modal-dialog" aria-labelledby="rules-dialog-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="rules-dialog-title">Customize Detection Rules</h2>
+        <p class="dialog-sub">Toggle built-in rules or add your team’s vague terms and required decisions. Saved locally on this device only.</p>
+      </div>
+      <button type="button" id="close-rules-btn" class="btn btn-ghost" aria-label="Close rules dialog">Close</button>
+    </div>
+
+    <div class="dialog-body">
+      <section aria-labelledby="add-vague-heading" class="dialog-section">
+        <h3 id="add-vague-heading">Add Custom Vague Term</h3>
+        <form id="add-vague-form" class="dialog-form-grid">
+          <div class="form-field">
+            <label for="custom-vague-term">Term or phrase</label>
+            <input type="text" id="custom-vague-term" class="text-input" required placeholder="e.g. world-class">
+          </div>
+          <div class="form-field">
+            <label for="custom-vague-priority">Question priority</label>
+            <select id="custom-vague-priority" class="select-input">
+              <option value="first">Answer first</option>
+              <option value="next">Settle next</option>
+            </select>
+          </div>
+          <div class="form-field form-field-wide">
+            <label for="custom-vague-reason">Why it cannot be built as written</label>
+            <input type="text" id="custom-vague-reason" class="text-input" required placeholder="e.g. Subjective quality claim without measurable criteria">
+          </div>
+          <div class="form-field form-field-wide">
+            <label for="custom-vague-question">Client clarification question</label>
+            <input type="text" id="custom-vague-question" class="text-input" required placeholder="e.g. Which measurable outcomes or examples define this for you?">
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Add Vague Term</button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="add-decision-heading" class="dialog-section">
+        <h3 id="add-decision-heading">Add Custom Required Decision</h3>
+        <form id="add-decision-form" class="dialog-form-grid">
+          <div class="form-field">
+            <label for="custom-decision-title">Decision name</label>
+            <input type="text" id="custom-decision-title" class="text-input" required placeholder="e.g. Maintenance & Support">
+          </div>
+          <div class="form-field">
+            <label for="custom-decision-keywords">Confirmed keywords (comma-separated)</label>
+            <input type="text" id="custom-decision-keywords" class="text-input" required placeholder="e.g. retainer, monthly support, maintenance">
+          </div>
+          <div class="form-field form-field-wide">
+            <label for="custom-decision-question">Question when missing</label>
+            <input type="text" id="custom-decision-question" class="text-input" required placeholder="e.g. Will you need ongoing updates or maintenance after launch?">
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Add Required Decision</button>
+          </div>
+        </form>
+      </section>
+
+      <section aria-labelledby="active-vague-heading" class="dialog-section">
+        <h3 id="active-vague-heading">Vague Term Rules</h3>
+        <div id="rules-vague-list" class="rules-manage-list"></div>
+      </section>
+
+      <section aria-labelledby="active-decisions-heading" class="dialog-section">
+        <h3 id="active-decisions-heading">Required Decision Rules</h3>
+        <div id="rules-decisions-list" class="rules-manage-list"></div>
+      </section>
+    </div>
+
+    <div class="dialog-footer">
+      <button type="button" id="reset-rules-btn" class="btn btn-secondary">Reset to Defaults</button>
+      <button type="button" id="done-rules-btn" class="btn btn-primary">Done</button>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Device-Only Saved History (Round 3 Feature) -->
+  <dialog id="history-dialog" class="modal-dialog" aria-labelledby="history-dialog-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="history-dialog-title">Saved Briefs (This Device Only)</h2>
+        <p class="dialog-sub">Stored only in your browser’s localStorage. Never synced or uploaded anywhere.</p>
+      </div>
+      <button type="button" id="close-history-btn" class="btn btn-ghost" aria-label="Close history dialog">Close</button>
+    </div>
+
+    <div class="dialog-body">
+      <div id="history-list" class="history-list">
+        <p class="empty-state">No saved briefs yet. Click “Save to Device” after reviewing a request.</p>
+      </div>
+    </div>
+
+    <div class="dialog-footer">
+      <button type="button" id="clear-history-btn" class="btn btn-secondary">Clear All History</button>
+      <button type="button" id="done-history-btn" class="btn btn-primary">Close</button>
+    </div>
+  </dialog>
+</body>
+</html>
